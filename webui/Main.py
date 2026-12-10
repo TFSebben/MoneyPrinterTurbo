@@ -28,6 +28,7 @@ if root_dir in sys.path:
     sys.path.remove(root_dir)
 sys.path.insert(0, root_dir)
 
+from app import desktop_storage, paths
 from app.config import config
 from app.models import const
 from app.models.llm_provider import (
@@ -56,7 +57,9 @@ from app.services import (
     metaso_minimax,
     muapi,
     infistar_video,
+    hiapi_video,
     jalapeno_video,
+    modelflare_video,
     ofox,
     subtitle,
     useapi,
@@ -98,8 +101,12 @@ st.set_page_config(
 # 也会让新用户误以为需要安装额外组件。这里统一隐藏 Streamlit 平台工具栏，
 # 并压缩主容器顶部留白，只保留项目自己的标题、语言选择和业务设置区域。
 style_file = Path(__file__).with_name("styles.css")
-streamlit_style = f"<style>{style_file.read_text(encoding='utf-8')}</style>"
-st.markdown(streamlit_style, unsafe_allow_html=True)
+streamlit_style = style_file.read_text(encoding="utf-8")
+is_desktop = os.environ.get("MPT_DESKTOP") == "1"
+if is_desktop:
+    desktop_style = style_file.with_name("desktop.css")
+    streamlit_style += "\n" + desktop_style.read_text(encoding="utf-8")
+st.markdown(f"<style>{streamlit_style}</style>", unsafe_allow_html=True)
 # 定义资源目录
 font_dir = utils.font_dir()
 song_dir = utils.song_dir()
@@ -133,8 +140,7 @@ VOICE_MODE_NONE = "none"
 LOOMLOOM_MAX_POLL_FAILURES = 5
 AIGEI_WEBUI_UTM = "utm_source=webui&utm_medium=sponsorship&utm_campaign=moneyprinterturbo"
 # WebUI 按素材能力分组展示视频来源，但底层仍保存原有 video_source 值。
-# AI 视频组与设置页共用同一业务顺序：合作服务商优先，并按秘塔、OFox、胜算云、
-# 火山引擎、无限星河排列；其余服务随后展示。这样两个入口的顺序一致，同时
+# AI 视频组与设置页共用同一业务顺序，合作服务商优先。两个入口使用相同顺序，同时
 # 不改变 config.toml、历史任务和 API 请求中的字段语义，旧用户无需迁移配置。
 VIDEO_SOURCE_GROUPS = {
     "stock_video": ("pexels", "pixabay", "coverr", "aigei"),
@@ -144,6 +150,8 @@ VIDEO_SOURCE_GROUPS = {
         "loomloom",
         "volcengine_seedance",
         "infistar",
+        "modelflare",
+        "hiapi",
         "jalapeno",
         "wavespeed",
         "muapi",
@@ -779,6 +787,8 @@ def _initialize_session_state():
         "wavespeed_confirm_charge": False,
         "volcengine_seedance_confirm_charge": False,
         "infistar_confirm_charge": False,
+        "modelflare_confirm_charge": False,
+        "hiapi_confirm_charge": False,
         "jalapeno_confirm_charge": False,
         "ofox_confirm_charge": False,
         "metaso_minimax_confirm_charge": False,
@@ -1064,8 +1074,11 @@ def _scan_history_tasks(limit=30):
     return tasks
 
 
-def _collect_task_summaries(limit=20):
-    history_tasks = {task["task_id"]: task for task in _scan_history_tasks(limit=50)}
+def _collect_task_summaries(limit=20, *, include_history=True):
+    history_tasks = (
+        {task["task_id"]: task for task in _scan_history_tasks(limit=50)}
+        if include_history else {}
+    )
     active_tasks = _active_generation_tasks()
 
     try:
@@ -1094,7 +1107,7 @@ def _collect_task_summaries(limit=20):
         if not task_id:
             continue
 
-        task_path = os.path.join(utils.task_dir(), task_id)
+        task_path = os.path.join(utils.task_dir(), task_id) if include_history else ""
         history_task = history_tasks.get(task_id, {})
         video_files = task.get("videos") or []
         video_file = (
@@ -1109,7 +1122,7 @@ def _collect_task_summaries(limit=20):
         task_mtime = active_tasks.get(task_id, {}).get("mtime") or history_task.get(
             "mtime", 0
         )
-        if os.path.isdir(task_path):
+        if task_path and os.path.isdir(task_path):
             try:
                 task_mtime = os.path.getmtime(task_path)
             except OSError:
@@ -1139,7 +1152,7 @@ def _collect_task_summaries(limit=20):
             # 后台任务结束后必须以真实终态为准，不能把失败任务重新显示为生成中。
             continue
 
-        task_path = os.path.join(utils.task_dir(), task_id)
+        task_path = os.path.join(utils.task_dir(), task_id) if include_history else ""
         history_tasks[task_id] = {
             "task_id": task_id,
             "subject": active_task.get("subject")
@@ -1174,6 +1187,9 @@ def _open_task_path(task_path):
         logger.warning(f"invalid task folder path: {normalized_path}")
         return
     if not os.path.isdir(normalized_path):
+        return
+    if is_desktop:
+        _open_desktop_storage_folder(Path(normalized_path))
         return
     if _is_headless_server():
         # storage 目录通常以卷挂载映射回宿主机，提示相对路径即可定位文件。
@@ -1229,6 +1245,12 @@ def _delete_task(task_id, task_path, task_state=None):
 
     if tm.is_task_busy(task_snapshot):
         logger.warning(f"refused to delete running task: {task_id}")
+        return False
+
+    # A queue worker that was declared gone may only be paused; it still holds
+    # the task directory and writes it again when it resumes.
+    if tm.is_task_directory_held(task_id):
+        logger.warning(f"refused to delete task held by a worker process: {task_id}")
         return False
 
     tasks_root = os.path.abspath(utils.task_dir())
@@ -1392,6 +1414,8 @@ def _render_task_table(filtered_tasks, key_prefix):
 
 
 def _render_task_manager_panel(tasks=None):
+    if is_desktop and st.button(tr("Open Storage Folder"), key="open_desktop_storage"):
+        _open_desktop_storage_folder(paths.storage_root())
     tasks = tasks if tasks is not None else _collect_task_summaries()
     if not tasks:
         st.info(tr("No Tasks Yet"))
@@ -1457,18 +1481,26 @@ def _render_task_video_preview():
 def _render_task_manager_entry():
     # 任务可能由当前页面或其它页面触发生成。入口单独用 fragment 定时刷新，
     # 只更新任务数量和 popover 内容，不打断主页面表单输入。
-    task_summaries = _collect_task_summaries()
+    key = f"task_manager_popover_{st.session_state.get('task_manager_popover_nonce', 0)}"
+    # macOS 首次读取文稿目录可能等待系统授权，用户打开任务列表时再读取历史。
+    defer_history = is_desktop and sys.platform == "darwin"
+    panel_open = defer_history and st.session_state.get(key, False)
+    task_summaries = _collect_task_summaries(include_history=not defer_history or panel_open)
     processing_task_count = _count_processing_tasks(task_summaries)
+    label = _task_manager_label(processing_task_count)
+    if defer_history:
+        # 有状态 popover 的标识包含标题，展开期间保持标题稳定。
+        if panel_open:
+            label = st.session_state.get("task_manager_open_label", label)
+        st.session_state["task_manager_open_label"] = label
     with st.container(key="task_manager_entry", width="content"):
-        with st.popover(
-            _task_manager_label(processing_task_count),
-            width="content",
-            key=(
-                "task_manager_popover_"
-                f"{st.session_state.get('task_manager_popover_nonce', 0)}"
-            ),
-        ):
-            _render_task_manager_panel(task_summaries)
+        panel = st.popover(
+            label, width="content", key=key,
+            on_change="rerun" if defer_history else "ignore",
+        )
+        if not defer_history or panel.open:
+            with panel:
+                _render_task_manager_panel(task_summaries)
 
 
 def _load_task_restore_payload(task_id):
@@ -3434,6 +3466,8 @@ def _material_provider_labels():
         "loomloom": tr("Shengsuan Cloud AI Video"),
         "volcengine_seedance": tr("Volcano Engine Seedance"),
         "infistar": tr("Infistar AI Video"),
+        "modelflare": tr("Modelflare AI Video"),
+        "hiapi": tr("HiAPI AI Video"),
         "jalapeno": tr("Jalapeno Cloud AI Video"),
         "wavespeed": tr("WaveSpeed AI Video"),
         "muapi": tr("MuAPI AI Video"),
@@ -4010,6 +4044,10 @@ def _render_material_provider_settings(provider):
         )
     elif provider == "jalapeno":
         _render_jalapeno_provider_settings()
+    elif provider == "modelflare":
+        _render_modelflare_provider_settings()
+    elif provider == "hiapi":
+        _render_hiapi_provider_settings(app_settings)
     elif provider == "wavespeed":
         wavespeed_api_key = _get_material_api_keys("wavespeed_api_keys")
         st.markdown("**WaveSpeed**")
@@ -4287,6 +4325,58 @@ def _render_material_provider_settings(provider):
             )
 
 
+def _open_desktop_storage_folder(path: Path):
+    try:
+        desktop_storage.open_directory(path)
+    except OSError:
+        st.error(tr("Storage Folder Open Failed"))
+
+
+def _choose_desktop_storage_folder(current: Path):
+    try:
+        selected = desktop_storage.pick_directory(current)
+        if selected:
+            st.session_state["desktop_storage_folder"] = selected
+    except (OSError, UnicodeError):
+        st.session_state["desktop_storage_picker_failed"] = True
+
+
+def _render_desktop_storage_settings():
+    current = paths.storage_root()
+    configured = desktop_storage.configured_directory()
+    saved = str(configured or current)
+    busy = webui_task.has_active_generations()
+    invalid = False
+    with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
+        path = st.text_input(
+            tr("Storage Folder"), value=saved, key="desktop_storage_folder", disabled=busy,
+        )
+        if desktop_storage.can_pick_directory():
+            st.button(
+                tr("Choose Storage Folder"), key="choose_desktop_storage", disabled=busy,
+                on_click=_choose_desktop_storage_folder, args=(current,),
+            )
+        if st.button(tr("Open Storage Folder Short"), key="open_desktop_storage_settings"):
+            _open_desktop_storage_folder(current)
+        if path.strip() != saved and st.button(
+            tr("Save Storage Folder"), key="save_desktop_storage", disabled=busy
+        ):
+            try:
+                configured = desktop_storage.save_directory(path)
+            except (OSError, ValueError):
+                invalid = True
+            else:
+                st.rerun()
+    if invalid:
+        st.error(tr("Storage Folder Invalid"))
+    if st.session_state.pop("desktop_storage_picker_failed", False):
+        st.error(tr("Storage Folder Open Failed"))
+    if busy:
+        st.caption(tr("Storage Folder Busy"))
+    if configured and configured != current:
+        st.caption(tr("Storage Folder Restart"))
+
+
 @st.dialog(
     tr("Settings"),
     width="medium",
@@ -4342,6 +4432,8 @@ def _render_settings_dialog():
         _remember_settings_tab(settings_tabs_key, settings_tab_targets)
         with general_config_panel:
             if general_config_panel.open:
+                if is_desktop:
+                    _render_desktop_storage_settings()
                 _render_general_settings(app_settings)
 
         with publish_config_panel:
@@ -6199,6 +6291,10 @@ def _render_video_settings(panel, params):
             if params.video_source == "infistar":
                 st.caption(tr("Infistar AI Video Help"))
                 selected_infistar_model = _render_infistar_model_selector()
+            if params.video_source == "modelflare":
+                modelflare_profile = _render_modelflare_model_selector()
+            if params.video_source == "hiapi":
+                hiapi_profile = _render_hiapi_model_selector()
             if params.video_source == "jalapeno":
                 st.caption(tr("Jalapeno Cloud Video Help"))
                 snapshot = config.snapshot_config_with_pending(config.app)
@@ -6307,6 +6403,8 @@ def _render_video_settings(panel, params):
                 (tr("Portrait"), VideoAspect.portrait.value),
                 (tr("Landscape"), VideoAspect.landscape.value),
             ]
+            if params.video_source == "hiapi" and hiapi_profile.supports_square:
+                video_aspect_ratios.append((tr("Square"), VideoAspect.square.value))
             if loomloom_video_capability is not None:
                 ratio_labels = {value: label for label, value in video_aspect_ratios}
                 video_aspect_ratios = [
@@ -6392,6 +6490,11 @@ def _render_video_settings(panel, params):
             if params.video_source == "infistar":
                 # 每种模型先提供实测的固定规格；不把被 API 拒绝的时长发往付费接口。
                 video_clip_durations = [infistar_video.MODELS.get(selected_infistar_model, {"seconds": 5})["seconds"]]
+            elif params.video_source == "modelflare":
+                default_profile = modelflare_video.MODELS[modelflare_video.DEFAULT_MODEL]
+                video_clip_durations = [(modelflare_profile or default_profile).seconds]
+            elif params.video_source == "hiapi":
+                video_clip_durations = [hiapi_profile.seconds]
             elif params.video_source == "metaso_minimax":
                 video_clip_durations = list(
                     range(
@@ -6541,6 +6644,10 @@ def _render_video_settings(panel, params):
                 _sync_jalapeno_charge_confirmation(params)
                 st.warning(tr("Jalapeno Cloud Video Billing Notice"))
                 st.checkbox(tr("Confirm Jalapeno Cloud Charge"), key="jalapeno_confirm_charge")
+            if params.video_source == "modelflare":
+                _render_modelflare_charge_confirmation(params)
+            if params.video_source == "hiapi":
+                _render_hiapi_charge_confirmation(params)
             if params.video_source == "ofox":
                 _render_ofox_video_settings(params)
             if params.video_source == "metaso_minimax":
@@ -6740,6 +6847,128 @@ def _render_infistar_model_selector():
         if model == "MiniMax-H3":
             st.info(tr("Infistar MiniMax Landscape Help"))
     return model
+
+
+def _render_hiapi_provider_settings(settings):
+    st.markdown(f"**{tr('HiAPI AI Video')}**")
+    st.caption(tr("HiAPI Video Key Help"))
+    config_key = "hiapi_video_api_key"
+    widget_key = f"{config_key}_input"
+    key = st.text_input(
+        tr("HiAPI Video API Key"), value=str(settings.get(config_key) or ""),
+        type="password", key=widget_key, on_change=_save_settings_change,
+        args=("app", config_key, widget_key, str.strip),
+    )
+    _set_runtime_config("app", config_key, key.strip())
+
+
+def _render_hiapi_model_selector():
+    configured = hiapi_video.configured_model(config.snapshot_config_with_pending(config.app))
+    options = list(hiapi_video.MODELS)
+    if configured not in options:
+        options.append(configured)
+        st.error(tr("Unsupported HiAPI text-to-video model"))
+    key = "hiapi_video_model_select"
+    model = stable_selectbox(
+        tr("HiAPI Video Model"), options=options, default_value=configured, key=key,
+        format_func=lambda value: hiapi_video.MODELS[value].label if value in hiapi_video.MODELS else value,
+        on_change=_save_settings_change,
+        args=("app", "hiapi_video_model", localized_widget_key(key), str),
+    )
+    _set_runtime_config("app", "hiapi_video_model", model)
+    profile = hiapi_video.MODELS.get(model, hiapi_video.MODELS[hiapi_video.DEFAULT_MODEL])
+    st.caption(tr("HiAPI Video Specification").format(
+        seconds=profile.seconds, resolution=profile.resolution, models_url=hiapi_video.MODELS_URL,
+    ))
+    return profile
+
+
+def _hiapi_charge_scope(settings, params):
+    return (settings.charge_signature(), params.video_aspect, params.video_clip_duration,
+            params.video_count, params.video_clip_speed)
+
+
+def _render_hiapi_charge_confirmation(params):
+    try:
+        settings = hiapi_video.video_settings(config.snapshot_config_with_pending(config.app))
+    except hiapi_video.HiAPIVideoError as exc:
+        st.session_state["hiapi_confirm_charge"] = False
+        st.caption(tr(str(exc)))
+        return
+    scope = _hiapi_charge_scope(settings, params)
+    if st.session_state.get("hiapi_charge_scope") != scope:
+        st.session_state["hiapi_confirm_charge"] = False
+        st.session_state["hiapi_charge_scope"] = scope
+    st.checkbox(tr("Confirm HiAPI Charge"), key="hiapi_confirm_charge")
+
+
+def _render_modelflare_provider_settings():
+    snapshot = config.snapshot_config_with_pending(config.app)
+    st.markdown(f"**{tr('Modelflare AI Video')}**")
+    st.caption(tr("Modelflare Video Key Help").format(
+        api_key_url=modelflare_video.API_KEY_URL, docs_url=modelflare_video.DOCS_URL,
+    ))
+    for suffix, label, options in (
+        ("api_key", "Modelflare Video API Key", {"type": "password"}),
+        ("base_url", "Modelflare Video Base URL", {"placeholder": modelflare_video.DEFAULT_BASE_URL}),
+    ):
+        config_key = f"modelflare_video_{suffix}"
+        widget_key = f"{config_key}_input"
+        value = st.text_input(
+            tr(label), value=str(snapshot.get(config_key) or ""), key=widget_key,
+            on_change=_save_settings_change, args=("app", config_key, widget_key, str.strip),
+            **options,
+        )
+        _set_runtime_config("app", config_key, value.strip())
+
+
+def _render_modelflare_model_selector():
+    snapshot = config.snapshot_config_with_pending(config.app)
+    configured = modelflare_video.configured_model(snapshot)
+    options = list(modelflare_video.MODELS)
+    if configured not in options:
+        options.append(configured)
+    key = "modelflare_video_model_select"
+    widget_key = localized_widget_key(key)
+    # 配置变动时同步显示，只有用户操作下拉框才保存新模型。
+    if st.session_state.get(widget_key) != configured:
+        st.session_state[widget_key] = configured
+    selected_model = stable_selectbox(
+        tr("Modelflare Video Model"), options=options, default_value=configured, key=key,
+        format_func=lambda model: (
+            modelflare_video.MODELS[model].label if model in modelflare_video.MODELS else model
+        ),
+        on_change=_save_settings_change,
+        args=("app", "modelflare_video_model", widget_key, str),
+    )
+    profile = modelflare_video.MODELS.get(selected_model)
+    if profile is None:
+        return None
+    st.caption(tr("Modelflare Video Specification").format(
+        seconds=profile.seconds, resolution=profile.resolution, docs_url=modelflare_video.DOCS_URL,
+    ))
+    return profile
+
+
+def _modelflare_charge_scope(settings, params):
+    return (settings.charge_signature(), params.video_aspect, params.video_clip_duration,
+            params.video_count, params.video_clip_speed)
+
+
+def _render_modelflare_charge_confirmation(params):
+    snapshot = config.snapshot_config_with_pending(config.app)
+    try:
+        settings = modelflare_video.video_settings(snapshot)
+    except modelflare_video.ModelflareVideoError as exc:
+        st.session_state["modelflare_confirm_charge"] = False
+        st.caption(str(exc))
+        return
+    scope = _modelflare_charge_scope(settings, params)
+    if st.session_state.get("modelflare_charge_scope") != scope:
+        st.session_state["modelflare_confirm_charge"] = False
+        st.session_state["modelflare_charge_scope"] = scope
+    st.warning(tr("Modelflare Video Billing Notice"))
+    st.checkbox(tr("Confirm Modelflare Charge"), key="modelflare_confirm_charge")
 
 
 def _render_ofox_video_settings(params):
@@ -8558,17 +8787,19 @@ def _render_audio_settings(panel, params):
                 _set_runtime_config("fish_audio", "api_key", fish_audio_api_key)
 
                 _fish_audio_models = [
-                    "s2.1-pro-free",
+                    "s3-pro-free",
+                    "s3-pro",
                     "s2.1-pro",
                     "s2-pro",
+                    "s2.1-pro-free",
                 ]
                 saved_fish_model = (
-                    config.fish_audio.get("model", "s2.1-pro-free")
+                    config.fish_audio.get("model", "s3-pro-free")
                     if hasattr(config, "fish_audio") and isinstance(config.fish_audio, dict)
-                    else "s2.1-pro-free"
+                    else "s3-pro-free"
                 )
                 if saved_fish_model not in _fish_audio_models:
-                    saved_fish_model = "s2.1-pro-free"
+                    saved_fish_model = "s3-pro-free"
                 fish_model = stable_selectbox(
                     tr("Fish Audio Model"),
                     options=_fish_audio_models,
@@ -9415,6 +9646,36 @@ def _render_generation_controls(
                 st.error(str(exc))
                 st.stop()
 
+        hiapi_video_settings = None
+        if params.video_source == "hiapi":
+            try:
+                snapshot = config.snapshot_config_with_pending(config.app)
+                hiapi_video_settings = hiapi_video.video_settings(snapshot)
+                hiapi_video.validate_aspect(hiapi_video_settings.model, params.video_aspect)
+                if (not st.session_state.get("hiapi_confirm_charge", False)
+                        or st.session_state.get("hiapi_charge_scope")
+                        != _hiapi_charge_scope(hiapi_video_settings, params)):
+                    raise hiapi_video.HiAPIVideoError("Confirm HiAPI Charge Required")
+            except hiapi_video.HiAPIVideoError as exc:
+                _remove_active_generation_task(task_id)
+                st.error(tr(str(exc)))
+                st.stop()
+
+        modelflare_charge_signature = None
+        if params.video_source == "modelflare":
+            snapshot = config.snapshot_config_with_pending(config.app)
+            try:
+                settings = modelflare_video.video_settings(snapshot)
+                if (not st.session_state.get("modelflare_confirm_charge", False)
+                        or st.session_state.get("modelflare_charge_scope")
+                        != _modelflare_charge_scope(settings, params)):
+                    raise modelflare_video.ModelflareVideoError(tr("Confirm Modelflare Charge Required"))
+                modelflare_charge_signature = settings.charge_signature()
+            except modelflare_video.ModelflareVideoError as exc:
+                _remove_active_generation_task(task_id)
+                st.error(str(exc))
+                st.stop()
+
         if params.video_source == "ofox" and not (
             ofox.is_enabled(config.snapshot_config_with_pending(config.app))
         ):
@@ -9711,6 +9972,10 @@ def _render_generation_controls(
                    if params.video_source == "jalapeno" else {}),
                 **({"aigei_charge_signature": aigei_charge_signature}
                    if aigei_charge_signature is not None else {}),
+                **({"modelflare_charge_signature": modelflare_charge_signature}
+                   if modelflare_charge_signature is not None else {}),
+                **({"hiapi_video_settings": hiapi_video_settings}
+                   if hiapi_video_settings is not None else {}),
             )
             if loomloom_video_request is not None:
                 # 一个报价只允许提交一次。后台请求自带稳定幂等 ID；提交成功后
@@ -9791,3 +10056,6 @@ def _render_application():
 
 
 _render_application()
+if is_desktop:
+    # 纯样式通过 Streamlit 的事件容器发送，不额外占用页面空间。
+    st.html('<style id="mpt-desktop-ready"></style>')

@@ -1774,7 +1774,8 @@ def siliconflow_tts(
         "response_format": "mp3",
         "sample_rate": 32000,
         "stream": False,
-        "speed": voice_rate,
+        # /audio accepts voice_rate=null; SiliconFlow needs a number.
+        "speed": 1.0 if voice_rate is None else voice_rate,
         "gain": gain,
     }
 
@@ -2987,9 +2988,10 @@ def kokoro_tts(
     )
 
 
-# Fish Audio supported models.
-FISH_AUDIO_MODELS = ("s2.1-pro-free", "s2.1-pro", "s2-pro")
-FISH_AUDIO_DEFAULT_MODEL = "s2.1-pro-free"
+# Fish Audio supported models. "s2.1-pro-free" is the earlier free tier,
+# replaced by "s3-pro-free"; it stays accepted for existing configs.
+FISH_AUDIO_MODELS = ("s3-pro-free", "s3-pro", "s2.1-pro-free", "s2.1-pro", "s2-pro")
+FISH_AUDIO_DEFAULT_MODEL = "s3-pro-free"
 
 
 def fish_audio_tts(
