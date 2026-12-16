@@ -66,9 +66,11 @@
       <a href="https://metaso.cn/minimax-h3/?s=MPT"><strong>Metaso</strong></a>
     </td>
     <td align="left">
-      <strong>Metaso の MiniMax H3 動画生成 API</strong><br>
-      Metaso の MiniMax H3 動画生成サービスは 8,000 基の GPU で稼働し、<strong>1 秒あたり 0.01 元から</strong>利用できます。<br>
-      <strong>768p は 1 秒あたり 0.01 元から、1080p は 1 秒あたり 0.016 元から</strong>。30 秒の動画を一度に生成でき、<strong>OpenAI 互換 API</strong> と <strong>ComfyUI</strong> に対応しています。ローカル環境でモデルを動かすよりも低コストです。<br>
+      <strong>動画生成 API｜Metaso</strong><br>
+      <strong>【MiniMax H3】動画生成は 1 秒あたり 0.01 元から。</strong>8,000 基の GPU でサービスを支えています。<br>
+      <strong>768p は 1 秒あたり 0.01 元から、1080p は 1 秒あたり 0.016 元から。</strong><br>
+      30 秒の動画を一度に生成でき、OpenAI 互換 API と ComfyUI に対応しています。ローカル環境でモデルを動かすよりも低コストです。<br>
+      <strong>【HappyWan】期間限定で 42% オフ！</strong><br>
       🎁 <a href="https://metaso.cn/minimax-h3/?s=MPT">MoneyPrinterTurbo 専用リンク</a>から登録すると、ボーナスクレジットや限定特典を受け取れます。
     </td>
   </tr>
@@ -158,41 +160,6 @@
   </tr>
   <tr>
     <td align="center" width="120">
-      <a href="https://apinebula.ai/ref/luDuqJIb"><img src="docs/sponsors/apinebula-logo.png" alt="APINEBULA" width="56" height="56"></a><br>
-      <a href="https://apinebula.ai/ref/luDuqJIb"><strong>APINEBULA</strong></a>
-    </td>
-    <td align="left">
-      本プロジェクトを支援してくださる <a href="https://apinebula.ai/ref/luDuqJIb">APINEBULA</a> に感謝します。<br>
-      APINEBULA は、银河录像局が提供する法人向け AI ゲートウェイです。開発者、チーム、企業に主要な AI モデルへの安定した低コストの API アクセスを提供します。<br>
-      Claude、GPT、Gemini などの主要モデルを 1 つの API で利用でき、料金は<strong>公式価格の 6% から</strong>。高い同時処理能力に加え、<strong>法人契約、法人名義での銀行振込、請求書発行</strong>にも対応します。<br>
-      <a href="https://apinebula.ai/ref/luDuqJIb">専用リンクから登録</a>し、チャージ時にクーポンコード <strong>MPT</strong> を入力すると、<strong>10% オフ</strong>になります。
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="120">
-      <a href="https://apixo.ai/ja?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=harry0703&amp;utm_content=moneyprinterturbo_logo"><img src="docs/sponsors/apixo-seedream-ja.png" alt="APIXO AI：Seedream 5.5、30%オフ、1枚 &#36;0.014〜" width="100" height="100"></a><br>
-      <a href="https://apixo.ai/ja?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=harry0703&amp;utm_content=moneyprinterturbo_text_brand"></a>
-    </td>
-    <td align="left">
-      <strong><a href="https://apixo.ai/ja?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=harry0703&amp;utm_content=moneyprinterturbo_text_brand">APIXO AI</a>：AI画像・動画制作をひとつの場所で</strong><br>
-      <strong>APIXO AI</strong>で画像・動画をブラウザから制作。APIでアプリや自動化ワークフローにも組み込めます。<br>
-      <strong><a href="https://apixo.ai/ja/models/seedream-5-5?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=harry0703&amp;utm_content=moneyprinterturbo_text_model">Seedream 5.5</a>のテキスト画像生成APIが1枚&#36;0.014から、期間限定で公式価格比30%オフ。</strong><br>
-      <a href="https://apixo.ai/ja/deals/black-friday?utm_source=github&amp;utm_medium=sponsorship&amp;utm_campaign=harry0703&amp;utm_content=moneyprinterturbo_text_deals">APIXO AIのモデルとキャンペーンを見る →</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="120">
-      <a href="https://www.openlux.ai/register?channel=c_rejpjkhg"><img src="docs/sponsors/openlux-logo.png" alt="OpenLux" width="100"></a>
-    </td>
-    <td align="left">
-      本プロジェクトを支援してくださる <a href="https://www.openlux.ai/register?channel=c_rejpjkhg">OpenLux</a> に感謝します。<br>
-      OpenLux は世界の主要プロバイダーの AI モデルを集約した<strong>企業向けの統合プラットフォーム</strong>です。安定したサービスと迅速な技術サポートを提供します。Claude、OpenAI、Gemini の各モデルの基本料金は、<strong>公式価格の 8.82%、4%、8% から</strong>です。<br>
-      MoneyPrinterTurbo ユーザーは、専用リンクから登録するとチャージ料金が<strong>最大 7.5% オフ</strong>になります。<br>
-      <a href="https://www.openlux.ai/register?channel=c_rejpjkhg">OpenLux を試す →</a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="120">
       <a href="https://link.bach.art/4iW1qZL"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/sponsors/video-rebirth-logo-dark.svg"><img src="docs/sponsors/video-rebirth-logo-light.svg" alt="Video Rebirth" height="56"></picture></a><br>
       <a href="https://link.bach.art/4iW1qZL"><strong>Video Rebirth</strong></a>
     </td>
@@ -257,9 +224,9 @@
 <p align="center">
   <a href="https://github.com/harry0703/MangoDisk">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://assets.mangodisk.app/images/screenshots/ja/dark-01-deep-cleanup.jpg?ver=2.0.0">
-      <source media="(prefers-color-scheme: light)" srcset="https://assets.mangodisk.app/images/screenshots/ja/light-01-deep-cleanup.jpg?ver=2.0.0">
-      <img src="https://assets.mangodisk.app/images/screenshots/ja/light-01-deep-cleanup.jpg?ver=2.0.0" width="900" alt="MangoDisk ディープクリーン画面">
+      <source media="(prefers-color-scheme: dark)" srcset="https://assets.mangodisk.app/images/screenshots/ja/dark-01-deep-cleanup.jpg?ver=3.0.0">
+      <source media="(prefers-color-scheme: light)" srcset="https://assets.mangodisk.app/images/screenshots/ja/light-01-deep-cleanup.jpg?ver=3.0.0">
+      <img src="https://assets.mangodisk.app/images/screenshots/ja/light-01-deep-cleanup.jpg?ver=3.0.0" width="900" alt="MangoDisk ディープクリーン画面">
     </picture>
   </a>
 </p>
@@ -278,8 +245,8 @@
 ### 台本作成とモデルサービス
 
 - [x] AI で**多言語の動画台本**を作成・推敲できます。自分で用意した台本も使えます
-- [x] [Kimi / Moonshot AI](https://platform.kimi.ai?track_id=track-9e3b711aa2594e378f6fe5b8de718a76&aff=moneyprinterturbo)、[OpenAI](https://platform.openai.com/api-keys)、[Anthropic Claude](https://platform.claude.com/settings/keys)、[Google Gemini](https://aistudio.google.com/app/apikey)、[DeepSeek](https://platform.deepseek.com/api_keys)、[Alibaba Cloud Qwen](https://qwen.ai/apiplatform)、[Microsoft Azure OpenAI](https://portal.azure.com/#view/Microsoft_Azure_ProjectOxford/CognitiveServicesHub/~/OpenAI)、[ByteDance VolcEngine Ark](https://www.volcengine.com/activity/ai618?utm_campaign=hw&utm_content=hw&utm_medium=devrel_tool_web&utm_source=OWO&utm_term=MoneyPrinterTurbo)、[xAI Grok](https://console.x.ai/)、[MiniMax](https://platform.minimax.io/)、[Muse Spark](https://dev.meta.ai/docs/authentication)、[iFlytek Spark](https://maas.xfyun.cn/)、[Xiaomi MiMo](https://platform.xiaomimimo.com/docs/zh-CN/quick-start/first-api-call) などの主要なモデルサービスに対応
-- [x] [APIXO AI](https://apixo.ai/dashboard/api-keys)、[APINEBULA](https://apinebula.ai/ref/luDuqJIb)、[HiAPI](https://hiapi.ai/invite/mpt?utm_source=github&utm_medium=sponsor&utm_campaign=moneyprinterturbo&utm_content=readme_ja)、[Modelflare](https://modelflare.dev/sign-up?utm_source=github&utm_campaign=moneyprinterturbo)、[ModelGo](https://modelgo.ai/?utm_source=moneyprinterturbo&utm_medium=sponsorship&utm_content=readme&campaign_id=moneyprinterturbo&ad_group_id=readme)、[Infistar](https://infistar.cc/keys)、[Fluxion AI](https://fluxionai.space/register?source=github&campaign=moneyprinterturbo&promo=MONEYPRINTERTURBO)、[Cheaper Inference](https://cheaperinference.com/signup)、[Requesty](https://app.requesty.ai/api-keys)、[FutureInfra](https://futureinfra.ai/console/?screen=ai-router)、[Y-API](https://y-api.bestvirtualgoods.com/app/keys)、[Opper](https://platform.opper.ai)、[onomeo](https://onomeo.com/dashboard)、[EmpirioLabs AI](https://platform.empiriolabs.ai/dashboard/api-keys)、[Runcrate](https://www.runcrate.ai/dashboard/api-keys?utm_source=MoneyPrinterTurbo&utm_medium=directory&utm_campaign=gpu_pricing)、[CloudGPU](https://cloudgpu.app)、[cheapaimodel](https://console.cheapaimodel.ai/keys)、[Shengsuan Cloud](https://www.shengsuanyun.com/?from=CH_XUQ4OTSK)、[APIMart](https://go.apimart.ai/gh-moneyprinterturbo)、[Cloudflare AI Gateway](https://dash.cloudflare.com/)、[Alibaba ModelScope](https://modelscope.cn/docs/model-service/API-Inference/intro)、[AIHubMix](https://aihubmix.com/)、[AIML API](https://aimlapi.com/app/keys)、[EvoLink](https://evolink.ai/dashboard/keys)、[OpenRouter](https://openrouter.ai/settings/keys)、[API Route](https://www.api-route.com/)、[Kimi Code](https://www.kimi.ai/code?aff=moneyprinterturbo)、[OpenAI - Codex](docs/codex-provider.md)、[ChatGPT Native OAuth](docs/chatgpt-provider.md)、[Ollama](https://ollama.com/)、[Claude Code サブスクリプション](https://code.claude.com/docs)、[OneAPI](https://github.com/songquanpeng/one-api)、[LiteLLM](https://docs.litellm.ai/docs/providers)、[Groq](https://console.groq.com/keys)、[Pollinations AI](https://enter.pollinations.ai/) などの統合ゲートウェイ、集約サービス、ローカルランタイムに対応
+- [x] [Kimi / Moonshot AI](https://platform.kimi.ai?track_id=track-9e3b711aa2594e378f6fe5b8de718a76&aff=moneyprinterturbo)、[OpenAI](https://platform.openai.com/api-keys)、[Anthropic Claude](https://platform.claude.com/settings/keys)、[Google Gemini](https://aistudio.google.com/app/apikey)、[DeepSeek](https://platform.deepseek.com/api_keys)、[Alibaba Cloud Qwen](https://qwen.ai/apiplatform)、[Microsoft Azure OpenAI](https://portal.azure.com/#view/Microsoft_Azure_ProjectOxford/CognitiveServicesHub/~/OpenAI)、[ByteDance VolcEngine Ark](https://www.volcengine.com/activity/ai618?utm_campaign=hw&utm_content=hw&utm_medium=devrel_tool_web&utm_source=OWO&utm_term=MoneyPrinterTurbo)、[xAI Grok](https://console.x.ai/)、[MiniMax](https://platform.minimax.io/)、[Muse Spark](https://dev.meta.ai/docs/authentication)、[Xiaomi MiMo](https://platform.xiaomimimo.com/docs/zh-CN/quick-start/first-api-call) などの主要なモデルサービスに対応
+- [x] [APIXO AI](https://apixo.ai/dashboard/api-keys)、[APINEBULA](https://apinebula.ai/)、[HiAPI](https://hiapi.ai/invite/mpt?utm_source=github&utm_medium=sponsor&utm_campaign=moneyprinterturbo&utm_content=readme_ja)、[Modelflare](https://modelflare.dev/sign-up?utm_source=github&utm_campaign=moneyprinterturbo)、[ModelGo](https://modelgo.ai/?utm_source=moneyprinterturbo&utm_medium=sponsorship&utm_content=readme&campaign_id=moneyprinterturbo&ad_group_id=readme)、[Infistar](https://infistar.cc/keys)、[Fluxion AI](https://fluxionai.space/register?source=github&campaign=moneyprinterturbo&promo=MONEYPRINTERTURBO)、[Cheaper Inference](https://cheaperinference.com/signup)、[Requesty](https://app.requesty.ai/api-keys)、[FutureInfra](https://futureinfra.ai/console/?screen=ai-router)、[Opper](https://platform.opper.ai)、[onomeo](https://onomeo.com/dashboard)、[EmpirioLabs AI](https://platform.empiriolabs.ai/dashboard/api-keys)、[Runcrate](https://www.runcrate.ai/dashboard/api-keys?utm_source=MoneyPrinterTurbo&utm_medium=directory&utm_campaign=gpu_pricing)、[CloudGPU](https://cloudgpu.app)、[cheapaimodel](https://console.cheapaimodel.ai/keys)、[Shengsuan Cloud](https://www.shengsuanyun.com/?from=CH_XUQ4OTSK)、[APIMart](https://go.apimart.ai/gh-moneyprinterturbo)、[Cloudflare AI Gateway](https://dash.cloudflare.com/)、[Alibaba ModelScope](https://modelscope.cn/docs/model-service/API-Inference/intro)、[AIHubMix](https://aihubmix.com/)、[AIML API](https://aimlapi.com/app/keys)、[EvoLink](https://evolink.ai/dashboard/keys)、[OpenRouter](https://openrouter.ai/settings/keys)、[API Route](https://www.api-route.com/)、[Kimi Code](https://www.kimi.ai/code?aff=moneyprinterturbo)、[OpenAI - Codex](docs/codex-provider.md)、[ChatGPT Native OAuth](docs/chatgpt-provider.md)、[Ollama](https://ollama.com/)、[Claude Code サブスクリプション](https://code.claude.com/docs)、[OneAPI](https://github.com/songquanpeng/one-api)、[LiteLLM](https://docs.litellm.ai/docs/providers)、[Groq](https://console.groq.com/keys)、[Pollinations AI](https://enter.pollinations.ai/) などの統合ゲートウェイ、集約サービス、ローカルランタイムに対応
 
 ### 動画・画像素材
 
@@ -305,6 +272,7 @@
 - [x] 自動ナレーション、音声ファイルのアップロード、音声なしの 3 つの方式に対応し、音声サンプルとナレーション全体をプレビュー可能
 - [x] **Edge TTS（無料・API キー不要）**、Azure Speech、SiliconFlow、Google Gemini、Xiaomi MiMo、MiniMax、ElevenLabs、Chatterbox、Kokoro、Fish Audio、ModelBest VoxCPM などの音声サービスに対応
 - [x] ModelBest VoxCPM で参照音声から声をクローン化でき、Edge TTS では `[pause: 2s]` などのタグで読み上げの間を調整可能
+- [x] [useapi.net](https://useapi.net/docs/api-kling-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration) によるナレーション（Kling 音声合成、すべての Kling プランで無料；Google Vids の音声；お持ちの Hailuo/MiniMax アカウントでの MiniMax の音声；Mureka の音声）と AI BGM（[Google Flow Music](https://useapi.net/docs/api-flowmusic-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration)、Lyria、Google Flow Music プランのクレジットで 1 回のリクエストにつき 1～2 曲（最初の曲を使用）、Google AI プランに含まれる；[ACE Music](https://useapi.net/docs/api-acemusic-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration)、ACE-Step の曲は ACE Music クレジットを消費しません；[Mureka](https://useapi.net/docs/api-mureka-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration)；[MiniMax](https://useapi.net/docs/api-minimax-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration)；[TemPolor](https://useapi.net/docs/api-tempolor-v1?utm_source=moneyprinterturbo&utm_medium=referral&utm_campaign=mpt-integration)）に対応
 - [x] TTS のタイムスタンプまたはローカル Whisper から字幕を自動生成。文単位・単語単位の表示とスプリング型ポップアップアニメーションに対応し、フォント、位置、色、サイズ、縁取り、背景を調整可能
 - [x] ランダム BGM、プリセット曲の試聴、ローカル音楽のアップロードに対応。[Sonilo](https://platform.sonilo.com/dashboard) や [ElevenLabs Video-to-Music](https://elevenlabs.io/) で動画に合わせた BGM を生成し、音量を個別に調整可能
 
@@ -380,11 +348,11 @@
 
 ### デスクトップ版のダウンロード
 
-| システム | ダウンロード | 起動方法 |
-| --- | --- | --- |
-| macOS 14 以降（Apple Silicon） | [ARM64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-macos-arm64.zip) | ZIP を展開し、`MoneyPrinterTurbo.app` を開く |
-| Windows（x64） | [x64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-windows-x64.zip) | ZIP 全体を展開し、`MoneyPrinterTurbo.exe` をダブルクリック |
-| Ubuntu 22.04（x64） | [x64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-ubuntu-x64.zip) | `unzip` で展開し、`MoneyPrinterTurbo/bin/mpt-desktop` を実行 |
+| システム                       | ダウンロード                                                                                                                   | 起動方法                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| macOS 14 以降（Apple Silicon） | [ARM64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-macos-arm64.zip) | ZIP を展開し、`MoneyPrinterTurbo.app` を開く                 |
+| Windows（x64）                 | [x64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-windows-x64.zip)   | ZIP 全体を展開し、`MoneyPrinterTurbo.exe` をダブルクリック   |
+| Ubuntu 22.04（x64）            | [x64 ZIP](https://github.com/harry0703/MoneyPrinterTurbo/releases/latest/download/MoneyPrinterTurbo-Desktop-ubuntu-x64.zip)    | `unzip` で展開し、`MoneyPrinterTurbo/bin/mpt-desktop` を実行 |
 
 ### AI エージェントで動画を生成する
 

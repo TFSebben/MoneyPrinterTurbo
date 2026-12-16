@@ -8,10 +8,13 @@ import os
 import re
 import shutil
 import sys
+
 from typing import TYPE_CHECKING, Any, Sequence
 from uuid import UUID, uuid4
 
 from loguru import logger
+
+from app.providers.material.registry import CLI_VIDEO_SOURCES
 
 if TYPE_CHECKING:
     from app.models.schema import MaterialInfo, VideoParams
@@ -34,30 +37,6 @@ _PIPELINE_STAGES = ("script", "terms", "audio", "subtitle", "materials", "video"
 _CUSTOM_AUDIO_EXTENSIONS = {".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg"}
 _BATCH_FILE_MAX_BYTES = 1024 * 1024
 _BATCH_TASK_MAX_COUNT = 100
-# 单任务 argparse 和批量清单必须共享同一来源集合。此前两处手工维护导致
-# openai_image 只在单任务入口可用；集中定义后，新增 Provider 不会再次遗漏
-# 批量校验。这里仅包含 CLI 已公开支持的来源，不强行暴露 WebUI 专属流程。
-_CLI_VIDEO_SOURCES = (
-    "pexels",
-    "pixabay",
-    "coverr",
-    "aigei",
-    "wavespeed",
-    "volcengine_seedance",
-    "ofox",
-    "infistar",
-    "modelflare",
-    "hiapi",
-    "jalapeno",
-    "metaso_minimax",
-    "muapi",
-    "useapi",
-    "openai_image",
-    "codex_image",
-    "useapi_image",
-    "local",
-)
-
 
 class _CliHelpFormatter(
     argparse.ArgumentDefaultsHelpFormatter,
@@ -239,7 +218,8 @@ def _image_motion(value: str) -> str:
 # 只有这些取值会请求外部音乐生成服务，因此只有它们消费配乐提示词。取值需与
 # app/services/task.py 的 _VIDEO_MUSIC_PROVIDERS 保持一致；集中定义后，新增
 # 配乐供应商不会再次遗漏 --bgm-type 校验、批量校验和提示词参数。
-_CLI_MUSIC_BGM_TYPES = ("sonilo", "elevenlabs")
+_CLI_MUSIC_BGM_TYPES = ("sonilo", "elevenlabs", "useapi")
+_CLI_MUSIC_BGM_TYPES_TEXT = "sonilo, elevenlabs or useapi"
 _BGM_TYPE_CHOICES_TEXT = "none, random, custom, " + ", ".join(_CLI_MUSIC_BGM_TYPES)
 _BGM_TYPE_METAVAR = "{none,random,custom," + ",".join(_CLI_MUSIC_BGM_TYPES) + "}"
 
@@ -367,7 +347,7 @@ Batch manifests:
     material_group.add_argument(
         "--video-source",
         default="pexels",
-        choices=_CLI_VIDEO_SOURCES,
+        choices=CLI_VIDEO_SOURCES,
         help="video material provider; online providers require matching API keys in config.toml",
     )
     material_group.add_argument(
@@ -545,7 +525,12 @@ Batch manifests:
             "instead, unless this option is given. "
             "Use 'no-voice' for silent output. Provider-specific identifiers "
             "use prefixes such as gemini:, mimo:, elevenlabs:, chatterbox:, "
-            "kokoro:, and voxcpm:"
+            "kokoro:, voxcpm:, useapi-kling: (Kling TTS through useapi.net, "
+            "useapi-kling:<speakerId>), useapi-vids: (Google Vids voices "
+            "through useapi.net, for example useapi-vids:Holt), "
+            "useapi-minimax: (MiniMax voices on your Hailuo/MiniMax account "
+            "through useapi.net, useapi-minimax:<voice_id>) and useapi-mureka: "
+            "(Mureka voices through useapi.net, useapi-mureka:<id>)"
         ),
     )
     audio_group.add_argument(
@@ -583,7 +568,11 @@ Batch manifests:
         metavar=_BGM_TYPE_METAVAR,
         help=(
             "background music mode; Sonilo reads its API key from config.toml or "
-            "SONILO_API_KEY, ElevenLabs from config.toml or ELEVENLABS_API_KEY; "
+            "SONILO_API_KEY, ElevenLabs from config.toml or ELEVENLABS_API_KEY "
+            "and useapi (AI music through useapi.net from Google Flow Music, ACE "
+            "Music, Mureka, MiniMax or TemPolor; \"<service>:<model>\" in "
+            "useapi_music_model) its token from useapi_api_token in config.toml "
+            "or USEAPI_TOKEN; "
             "--bgm-file implies custom when omitted (default: random)"
         ),
     )
@@ -597,7 +586,8 @@ Batch manifests:
         default=None,
         help=(
             "optional music style prompt for the selected AI background music "
-            "provider (sonilo or elevenlabs); the provider's own length limit "
+            "provider (" + _CLI_MUSIC_BGM_TYPES_TEXT + "); the provider's own "
+            "length limit "
             "is enforced before generation"
         ),
     )
@@ -899,7 +889,7 @@ Batch manifests:
         and args.bgm_type not in _CLI_MUSIC_BGM_TYPES
     ):
         parser.error(
-            "--video-music-prompt requires --bgm-type sonilo or elevenlabs"
+            "--video-music-prompt requires --bgm-type " + _CLI_MUSIC_BGM_TYPES_TEXT
         )
 
     if (
@@ -1290,9 +1280,9 @@ def _validate_batch_task_params(
     if not params.video_subject.strip() and not params.video_script.strip():
         raise ValueError("one of video_subject or video_script is required")
 
-    if params.video_source not in _CLI_VIDEO_SOURCES:
+    if params.video_source not in CLI_VIDEO_SOURCES:
         raise ValueError(
-            "video_source must be one of: " + ", ".join(_CLI_VIDEO_SOURCES)
+            "video_source must be one of: " + ", ".join(CLI_VIDEO_SOURCES)
         )
     for field_name, value in (
         ("video_aspect", params.video_aspect),
@@ -1457,7 +1447,7 @@ def _validate_batch_task_params(
         raise ValueError("sonilo_bgm_prompt requires bgm_type=sonilo")
     if params.video_music_prompt and params.bgm_type not in _CLI_MUSIC_BGM_TYPES:
         raise ValueError(
-            "video_music_prompt requires bgm_type=sonilo or elevenlabs"
+            "video_music_prompt requires bgm_type=" + _CLI_MUSIC_BGM_TYPES_TEXT
         )
 
 
