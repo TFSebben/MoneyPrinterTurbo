@@ -4,7 +4,7 @@ import streamlit as st
 
 from app.config import config
 from app.providers.material.registry import VIDEO_SOURCE_GROUPS
-from app.services import aigei, modelflare_video
+from app.services import aigei, imagineart_video, modelflare_video, yir_video
 from webui.core.settings import _set_runtime_config
 from webui.core.widgets import save_setting_from_widget
 from webui.settings.provider_panel import render_provider_guide
@@ -89,6 +89,20 @@ def render_material_guide(panel, provider, group_help, *, tr):
             tr("Modelflare Video Key Help").format(
                 api_key_url=modelflare_video.API_KEY_URL,
                 docs_url=modelflare_video.DOCS_URL,
+            )
+        )
+    elif provider == "yir":
+        messages.append(
+            tr("Yir API Key Help").format(
+                api_key_url=yir_video.API_KEY_URL,
+                docs_url=yir_video.DOCS_URL,
+            )
+        )
+    elif provider == "imagineart":
+        messages.append(
+            tr("ImagineArt API Key Help").format(
+                api_key_url=imagineart_video.API_KEY_URL,
+                docs_url=imagineart_video.DOCS_URL,
             )
         )
     render_provider_guide(panel, *messages, tr=tr)
